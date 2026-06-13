@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OrchidLog — Orchid Collection Care Log</title>
+<meta name="description" content="OrchidLog is a free, private orchid care log for enthusiasts. Track watering, fertilizing, repotting, blooms and pests for every plant in your collection — 100% offline, no account.">
+<meta name="theme-color" content="#7c5cbf">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f6f3fb; --card:#ffffff; --ink:#2c2440; --muted:#7b738f;
+    --purple:#7c5cbf; --purple-d:#5e44a0; --purple-l:#efe9fb;
+    --green:#4f9d69; --green-l:#e7f4ec; --green-d:#3a7d50;
+    --amber:#c9852b; --amber-l:#fbf0dd; --red:#c0506a; --red-l:#fbe9ee;
+    --line:#e8e2f2; --shadow:0 2px 10px rgba(80,60,140,.08);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#f6f3fb,#eef6f0 140%);
+    color:var(--ink);line-height:1.5;min-height:100vh;
+    padding:0 0 90px;-webkit-font-smoothing:antialiased;
+  }
+  header{
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(120deg,var(--purple),#8d6fce 60%,var(--green-d));
+    color:#fff;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0)) ;
+    padding-top:calc(14px + env(safe-area-inset-top,0));
+    box-shadow:0 2px 14px rgba(90,60,150,.25);
+  }
+  .hwrap{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .logo{font-size:1.35rem;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+  .logo .em{font-size:1.5rem}
+  .grow{flex:1}
+  .hbtn{
+    background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:600;cursor:pointer;
+    transition:background .15s;
+  }
+  .hbtn:hover{background:rgba(255,255,255,.3)}
+  .hbtn.pro{background:#fff;color:var(--purple-d);border-color:#fff}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  .tagline{color:var(--muted);font-size:.92rem;margin:2px 0 16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  button{font-family:inherit}
+  .btn{
+    background:var(--purple);color:#fff;border:none;border-radius:12px;
+    padding:11px 16px;font-size:.95rem;font-weight:600;cursor:pointer;transition:filter .15s,transform .05s;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{transform:translateY(1px)}
+  .btn.green{background:var(--green)}
+  .btn.ghost{background:var(--purple-l);color:var(--purple-d)}
+  .btn.ghost.green{background:var(--green-l);color:var(--green-d)}
+  .btn.sm{padding:7px 12px;font-size:.82rem;border-radius:10px}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  input,select,textarea{
+    font-family:inherit;font-size:1rem;color:var(--ink);
+    background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--purple-l);border-color:var(--purple)}
+  label{font-size:.8rem;font-weight:600;color:var(--muted);display:block;margin:0 0 4px}
+  .field{margin-bottom:12px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);margin-bottom:14px;
+  }
+  .card.overdue{border-color:#e6b9c5;box-shadow:0 0 0 2px var(--red-l)}
+  .plant-head{display:flex;align-items:flex-start;gap:12px}
+  .pname{font-size:1.12rem;font-weight:700;margin:0;line-height:1.25}
+  .pgenus{display:inline-block;font-size:.72rem;font-weight:600;color:var(--purple-d);
+    background:var(--purple-l);padding:2px 9px;border-radius:999px;margin-top:5px}
+  .bloomtag{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;margin:5px 0 0 6px}
+  .bloomtag.spike{color:var(--amber);background:var(--amber-l)}
+  .bloomtag.flowering{color:var(--green-d);background:var(--green-l)}
+  .bloomtag.finished{color:var(--muted);background:#f0eef5}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .stat{background:#faf8fe;border:1px solid var(--line);border-radius:10px;padding:7px 11px;min-width:96px}
+  .stat .k{font-size:.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .stat .v{font-size:.95rem;font-weight:700;margin-top:1px}
+  .stat .v.warn{color:var(--red)}
+  .stat .v.ok{color:var(--green-d)}
+  .overdue-pill{display:inline-flex;align-items:center;gap:5px;background:var(--red-l);color:var(--red);
+    font-size:.78rem;font-weight:700;padding:4px 11px;border-radius:999px;margin-top:8px}
+  .actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .pill-btn{
+    background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;
+    font-size:.82rem;font-weight:600;color:var(--ink);cursor:pointer;transition:.12s;
+  }
+  .pill-btn:hover{border-color:var(--purple);color:var(--purple-d);background:var(--purple-l)}
+  .pill-btn .ic{margin-right:3px}
+  .hist{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+  .hist h4{margin:0 0 8px;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .entry{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f1eef7;align-items:flex-start}
+  .entry:last-child{border-bottom:none}
+  .etype{flex:0 0 auto;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:8px;white-space:nowrap;margin-top:1px}
+  .ebody{flex:1;min-width:0}
+  .edate{font-size:.72rem;color:var(--muted)}
+  .enote{font-size:.9rem;margin-top:1px;word-break:break-word}
+  .edel{flex:0 0 auto;color:var(--muted);background:none;border:none;cursor:pointer;font-size:1rem;padding:2px 6px;line-height:1}
+  .edel:hover{color:var(--red)}
+  .muted{color:var(--muted)}
+  .empty{text-align:center;padding:46px 20px;color:var(--muted)}
+  .empty .big{font-size:3rem;margin-bottom:6px}
+  .sec-title{display:flex;align-items:center;gap:8px;margin:24px 0 10px;font-size:.95rem;font-weight:700;color:var(--purple-d)}
+  .sec-title:before{content:"";flex:1;height:1px;background:var(--line)}
+  .sec-title:after{content:"";flex:1;height:1px;background:var(--line)}
+  /* modal */
+  .bg{position:fixed;inset:0;background:rgba(44,36,64,.5);backdrop-filter:blur(3px);
+    z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0}
+  .modal{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;
+    padding:20px 18px calc(20px + env(safe-area-inset-bottom,0));max-height:92vh;overflow:auto;
+    box-shadow:0 -8px 40px rgba(60,40,110,.3);animation:slideup .22s ease}
+  @keyframes slideup{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  @media(min-width:560px){.bg{align-items:center}.modal{border-radius:20px}}
+  .modal h2{margin:0 0 4px;font-size:1.2rem}
+  .modal .sub{color:var(--muted);font-size:.88rem;margin:0 0 16px}
+  .mclose{float:right;background:none;border:none;font-size:1.5rem;color:var(--muted);cursor:pointer;line-height:1;padding:0;margin:-4px -2px 0 0}
+  .seg{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .seg button{flex:1 1 auto;min-width:86px;background:#faf8fe;border:1px solid var(--line);
+    border-radius:10px;padding:9px 8px;font-size:.84rem;font-weight:600;color:var(--ink);cursor:pointer;text-align:center}
+  .seg button.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+  .feat{list-style:none;padding:0;margin:0 0 16px}
+  .feat li{padding:7px 0 7px 28px;position:relative;font-size:.92rem;border-bottom:1px solid #f3f0f9}
+  .feat li:before{content:"✦";position:absolute;left:6px;color:var(--purple)}
+  .feat li:last-child{border-bottom:none}
+  .wallet{display:flex;gap:8px;align-items:center;background:#faf8fe;border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;margin-bottom:6px}
+  .wallet code{font-size:.78rem;word-break:break-all;flex:1}
+  .pay-meta{font-size:.82rem;color:var(--muted);margin:2px 0 14px}
+  .pay-meta b{color:var(--ink)}
+  .err{color:var(--red);font-size:.85rem;margin:8px 0 0;min-height:1.1em;font-weight:600}
+  .ok{color:var(--green-d);font-size:.9rem;margin:8px 0 0;font-weight:700;min-height:1.1em}
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  details summary{cursor:pointer;font-weight:600;color:var(--purple-d);font-size:.9rem}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:11px 18px;border-radius:999px;font-size:.88rem;font-weight:600;z-index:80;box-shadow:0 6px 24px rgba(0,0,0,.3);
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0));z-index:30;
+    background:var(--purple);color:#fff;border:none;border-radius:999px;padding:14px 20px;font-size:.98rem;font-weight:700;
+    box-shadow:0 6px 22px rgba(110,70,180,.4);cursor:pointer;display:flex;align-items:center;gap:7px}
+  .fab:active{transform:translateY(1px)}
+  .timeline{position:relative;margin:6px 0 0;padding-left:18px}
+  .timeline:before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--purple-l)}
+  .tl-item{position:relative;padding:6px 0}
+  .tl-item:before{content:"";position:absolute;left:-16px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--purple);border:2px solid #fff}
+  .tl-item.flowering:before{background:var(--green)}
+  .tl-item.finished:before{background:var(--muted)}
+  .tl-date{font-size:.74rem;color:var(--muted)}
+  .tl-txt{font-size:.92rem;font-weight:600}
+  .cal-day{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f1eef7}
+  .cal-when{flex:0 0 92px;font-weight:700;font-size:.86rem}
+  .cal-when.today{color:var(--green-d)}
+  .cal-when.over{color:var(--red)}
+  .cal-list{flex:1;font-size:.9rem}
+  .footer{max-width:760px;margin:30px auto 0;padding:0 16px;color:var(--muted);font-size:.8rem;text-align:center;line-height:1.7}
+  .footer a{color:var(--purple-d);text-decoration:none}
+  .lock{font-size:.7rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="logo"><span class="em">🌸</span> OrchidLog</div>
+    <div class="grow"></div>
+    <button class="hbtn pro" id="proBtn" onclick="openLicense()">Pro</button>
+  </div>
+</header>
+
+<main>
+  <div class="tagline">Your private orchid care journal — watering, feeding, repotting &amp; blooms. 100% offline.</div>
+  <div id="overdueBanner"></div>
+  <div id="plants"></div>
+  <div id="proExtras"></div>
+  <div class="footer">
+    OrchidLog stores everything on this device only — no account, no cloud, no tracking.<br>
+    Made for the orchid community. <a href="./orchid-care-log-app.html">About</a> ·
+    <a href="./orchid-watering-tracker.html">Watering guide</a>
+  </div>
+</main>
+
+<button class="fab" onclick="openPlant()">＋ Add orchid</button>
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================ DATA ============================ */
+const LS_KEY = "orchidlog_data_v1";
+const GENERA = ["Phalaenopsis","Cattleya","Dendrobium","Oncidium","Paphiopedilum","Vanda","Cymbidium","Miltonia","Phragmipedium","Brassia","Zygopetalum","Other"];
+const ETYPES = {
+  water:    {label:"Watered",      ic:"💧", color:"#2f7fb8", bg:"#e4f1fa"},
+  fertilize:{label:"Fertilized",   ic:"🌱", color:"#3a7d50", bg:"#e7f4ec"},
+  repot:    {label:"Repotted",     ic:"🪴", color:"#8a6a2c", bg:"#f6eed8"},
+  bloom:    {label:"Bloom",        ic:"🌸", color:"#a84d72", bg:"#fbe7f0"},
+  pest:     {label:"Pest/Disease", ic:"🐛", color:"#b04848", bg:"#fbe9e9"},
+  light:    {label:"Light/Location",ic:"☀️", color:"#b88a1e", bg:"#fbf3da"},
+  note:     {label:"Note",         ic:"📝", color:"#6b6480", bg:"#f0eef5"},
+};
+let data = load();
+
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(LS_KEY)); if(d && Array.isArray(d.plants)) return d; }catch(e){}
+  return {plants:[]};
+}
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function todayISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+/* ============================ DATE HELPERS ============================ */
+function daysAgo(iso){
+  if(!iso) return null;
+  const a=new Date(iso+"T00:00:00"), b=new Date(todayISO()+"T00:00:00");
+  return Math.round((b-a)/86400000);
+}
+function agoText(iso){
+  const d=daysAgo(iso);
+  if(d===null) return "—";
+  if(d<=0) return "today";
+  if(d===1) return "yesterday";
+  return d+" days ago";
+}
+function fmtDate(iso){
+  if(!iso) return "";
+  const d=new Date(iso+"T00:00:00");
+  return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function lastOf(plant,type){
+  // entries assumed sorted newest-first
+  for(const e of plant.entries){ if(e.type===type) return e; }
+  return null;
+}
+function bloomStatus(plant){
+  const b=lastOf(plant,"bloom");
+  return b ? b.stage : null; // spike | flowering | finished
+}
+function nextWaterDays(plant){
+  if(!plant.waterEvery) return null;
+  const w=lastOf(plant,"water");
+  if(!w) return 0; // never watered -> due now
+  return plant.waterEvery - daysAgo(w.date);
+}
+function isOverdue(plant){
+  const n=nextWaterDays(plant);
+  return n!==null && n<0;
+}
+
+/* ============================ RENDER ============================ */
+function render(){
+  renderProBtn();
+  renderOverdueBanner();
+  renderPlants();
+  renderProExtras();
+}
+
+function renderProBtn(){
+  const b=document.querySelector("#proBtn");
+  if(!b) return;
+  if(pro){ b.textContent="Pro ✓"; b.title="Pro unlocked"; }
+  else { b.textContent="Pro"; }
+}
+
+function renderOverdueBanner(){
+  const el=document.querySelector("#overdueBanner");
+  const due=data.plants.filter(isOverdue);
+  if(!due.length){ el.innerHTML=""; return; }
+  el.innerHTML='<div class="card overdue" style="margin-bottom:14px">'+
+    '<div style="font-weight:700;color:var(--red)">💧 '+due.length+' orchid'+(due.length>1?"s":"")+' need water</div>'+
+    '<div class="muted" style="font-size:.86rem;margin-top:3px">'+
+    due.map(p=>esc(p.name)+" ("+Math.abs(nextWaterDays(p))+"d overdue)").join(" · ")+'</div></div>';
+}
+
+function renderPlants(){
+  const el=document.querySelector("#plants");
+  if(!data.plants.length){
+    el.innerHTML='<div class="empty"><div class="big">🌿</div>'+
+      '<div style="font-weight:600;color:var(--ink);font-size:1.05rem">No orchids yet</div>'+
+      '<div style="margin-top:6px">Tap <b>＋ Add orchid</b> to start your care log.</div></div>';
+    return;
+  }
+  // overdue first, then by name
+  const order=[...data.plants].sort((a,b)=>{
+    const oa=isOverdue(a)?0:1, ob=isOverdue(b)?0:1;
+    if(oa!==ob) return oa-ob;
+    return a.name.localeCompare(b.name);
+  });
+  el.innerHTML=order.map(plantCard).join("");
+}
+
+function plantCard(p){
+  const w=lastOf(p,"water"), f=lastOf(p,"fertilize");
+  const bs=bloomStatus(p);
+  const overdue=isOverdue(p);
+  const open=p._open;
+  const nWater=nextWaterDays(p);
+
+  let bloomBadge="";
+  if(bs) bloomBadge='<span class="bloomtag '+bs+'">🌸 '+bs+'</span>';
+
+  let waterClass="", waterVal=agoText(w?w.date:null);
+  if(overdue){ waterClass="warn"; }
+  else if(nWater!==null && nWater<=1 && w){ waterClass="warn"; }
+
+  const stats=[
+    statTile("Last watered", waterVal, waterClass),
+    statTile("Last fed", agoText(f?f.date:null), ""),
+    p.waterEvery ? statTile("Water cycle", "every "+p.waterEvery+"d",
+        overdue ? "warn" : (nWater!==null ? (nWater<=1?"warn":"ok") : "")) : ""
+  ].join("");
+
+  const acquired=p.acquired ? '<div class="muted" style="font-size:.78rem;margin-top:3px">In collection since '+fmtDate(p.acquired)+'</div>' : "";
+
+  const overduePill = overdue ? '<div class="overdue-pill">💧 Overdue by '+Math.abs(nWater)+' day'+(Math.abs(nWater)>1?"s":"")+'</div>' : "";
+
+  const histBtn = p.entries.length
+    ? '<button class="pill-btn" onclick="toggleHist(\''+p.id+'\')">'+(open?"▾ Hide history":"▸ History ("+p.entries.length+")")+'</button>'
+    : '<span class="muted" style="font-size:.82rem;align-self:center">No entries yet</span>';
+
+  let hist="";
+  if(open){
+    hist='<div class="hist"><h4>History</h4>'+
+      p.entries.map(e=>entryRow(p.id,e)).join("")+'</div>';
+  }
+
+  return '<div class="card'+(overdue?" overdue":"")+'">'+
+    '<div class="plant-head">'+
+      '<div style="flex:1;min-width:0">'+
+        '<h3 class="pname">'+esc(p.name)+bloomBadge+'</h3>'+
+        '<span class="pgenus">'+esc(p.genus)+'</span>'+
+        acquired+
+      '</div>'+
+      '<button class="edel" title="Edit plant" onclick="openPlant(\''+p.id+'\')">⚙︎</button>'+
+    '</div>'+
+    overduePill+
+    '<div class="stats">'+stats+'</div>'+
+    '<div class="actions">'+
+      logBtn(p.id,"water")+logBtn(p.id,"fertilize")+logBtn(p.id,"bloom")+
+      logBtn(p.id,"repot")+logBtn(p.id,"pest")+logBtn(p.id,"light")+logBtn(p.id,"note")+
+    '</div>'+
+    '<div class="actions" style="margin-top:8px">'+histBtn+'</div>'+
+    hist+
+  '</div>';
+}
+
+function statTile(k,v,cls){
+  return '<div class="stat"><div class="k">'+k+'</div><div class="v '+(cls||"")+'">'+v+'</div></div>';
+}
+function logBtn(id,type){
+  const t=ETYPES[type];
+  return '<button class="pill-btn" onclick="openEntry(\''+id+'\',\''+type+'\')"><span class="ic">'+t.ic+'</span>'+t.label+'</button>';
+}
+function entryRow(pid,e){
+  const t=ETYPES[e.type];
+  let note=e.note?esc(e.note):"";
+  if(e.type==="bloom") note=(e.stage?("Stage: "+e.stage):"")+(e.note?(" — "+esc(e.note)):"");
+  return '<div class="entry">'+
+    '<span class="etype" style="color:'+t.color+';background:'+t.bg+'">'+t.ic+" "+t.label+'</span>'+
+    '<div class="ebody"><div class="edate">'+fmtDate(e.date)+'</div>'+
+      (note?'<div class="enote">'+note+'</div>':'')+'</div>'+
+    '<button class="edel" title="Delete entry" onclick="delEntry(\''+pid+'\',\''+e.id+'\')">✕</button>'+
+  '</div>';
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ============================ PRO EXTRAS ============================ */
+function renderProExtras(){
+  const el=document.querySelector("#proExtras");
+  if(!data.plants.length){ el.innerHTML=""; return; }
+  el.innerHTML=
+    '<div class="sec-title">'+(pro?"Pro tools":"Pro tools 🔒")+'</div>'+
+    '<div class="card">'+
+      '<div class="row">'+
+        '<button class="btn ghost green sm" onclick="exportCSV()">⬇︎ Export CSV'+lock()+'</button>'+
+        '<button class="btn ghost sm" onclick="openBloomTimeline()">🌸 Bloom timeline'+lock()+'</button>'+
+        '<button class="btn ghost sm" onclick="openCalendar()">📅 Care calendar'+lock()+'</button>'+
+      '</div>'+
+      (pro?'':'<div class="muted" style="font-size:.82rem;margin-top:10px">Unlock with a one-time '+PAY.price+' '+PAY.token+' payment — <a href="#" onclick="openLicense();return false" style="color:var(--purple-d);font-weight:600">see Pro</a>.</div>')+
+    '</div>';
+}
+function lock(){ return pro?"":' <span class="lock">🔒</span>'; }
+
+/* ============================ ENTRY / PLANT ACTIONS ============================ */
+function byId(id){ return data.plants.find(p=>p.id===id); }
+
+function toggleHist(id){ const p=byId(id); if(p){ p._open=!p._open; render(); } }
+
+function openEntry(id,type){
+  const p=byId(id); if(!p) return;
+  const t=ETYPES[type];
+  const bloomSeg = type==="bloom" ?
+    '<div class="field"><label>Bloom stage</label><div class="seg" id="bloomSeg">'+
+      '<button type="button" data-s="spike" class="on">🌱 Spike</button>'+
+      '<button type="button" data-s="flowering">🌸 Flowering</button>'+
+      '<button type="button" data-s="finished">🍂 Finished</button>'+
+    '</div></div>' : "";
+  const noteLabel={fertilize:"Feed / fertilizer note",repot:"Medium / pot note",pest:"Treatment note",light:"Light / location note",bloom:"Note (optional)",water:"Note (optional)",note:"Note"}[type]||"Note";
+  const notePh={fertilize:"e.g. 1/4 strength MSU, bloom booster",repot:"e.g. fresh bark + sphagnum, 5\" clear pot",pest:"e.g. mealybugs — wiped with alcohol, neem",light:"e.g. moved to east window, more shade",bloom:"e.g. 2nd spike this year",water:"e.g. soaked 10 min, rainwater",note:"Anything worth remembering"}[type]||"";
+  showModal(
+    '<button class="mclose" onclick="closeModal()">×</button>'+
+    '<h2>'+t.ic+' '+t.label+'</h2>'+
+    '<p class="sub">'+esc(p.name)+'</p>'+
+    '<div class="field"><label>Date</label><input type="date" id="eDate" value="'+todayISO()+'" max="'+todayISO()+'"></div>'+
+    bloomSeg+
+    '<div class="field"><label>'+noteLabel+'</label><textarea id="eNote" rows="2" placeholder="'+notePh+'"></textarea></div>'+
+    '<button class="btn block" onclick="saveEntry(\''+id+'\',\''+type+'\')">Save entry</button>'
+  );
+  if(type==="bloom"){
+    document.querySelectorAll("#bloomSeg button").forEach(b=>{
+      b.onclick=()=>{ document.querySelectorAll("#bloomSeg button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); };
+    });
+  }
+  setTimeout(()=>{ const n=document.querySelector("#eNote"); if(n&&type!=="bloom") n.focus(); },60);
+}
+
+function saveEntry(id,type){
+  const p=byId(id); if(!p) return;
+  const date=document.querySelector("#eDate").value||todayISO();
+  const note=(document.querySelector("#eNote").value||"").trim();
+  const entry={id:uid(),type,date,note};
+  if(type==="bloom"){
+    const on=document.querySelector("#bloomSeg button.on");
+    entry.stage=on?on.dataset.s:"flowering";
+  }
+  p.entries.push(entry);
+  p.entries.sort((a,b)=> a.date<b.date?1 : a.date>b.date?-1 : 0);
+  p._open=true;
+  save(); render(); closeModal();
+  toast(ETYPES[type].label+" logged");
+}
+
+function delEntry(pid,eid){
+  const p=byId(pid); if(!p) return;
+  p.entries=p.entries.filter(e=>e.id!==eid);
+  save(); render();
+}
+
+function openPlant(id){
+  const p=id?byId(id):null;
+  const genusOpts=GENERA.map(g=>'<option'+(p&&p.genus===g?" selected":"")+'>'+g+'</option>').join("");
+  showModal(
+    '<button class="mclose" onclick="closeModal()">×</button>'+
+    '<h2>'+(p?"Edit orchid":"Add orchid")+'</h2>'+
+    '<p class="sub">'+(p?"Update details or remove this plant.":"Give it a name and pick its type.")+'</p>'+
+    '<div class="field"><label>Name / nickname</label><input id="pName" placeholder="e.g. White Phal by the window" value="'+(p?esc(p.name):"")+'"></div>'+
+    '<div class="field"><label>Genus / type</label><select id="pGenus">'+genusOpts+'</select></div>'+
+    '<div class="field"><label>Acquired date (optional)</label><input type="date" id="pAcq" max="'+todayISO()+'" value="'+(p&&p.acquired?p.acquired:"")+'"></div>'+
+    '<div class="field"><label>Remind me to water every… (days, optional)</label><input type="number" id="pWater" min="1" max="60" placeholder="e.g. 7" value="'+(p&&p.waterEvery?p.waterEvery:"")+'"></div>'+
+    '<button class="btn block" onclick="savePlant(\''+(p?p.id:"")+'\')">'+(p?"Save changes":"Add to collection")+'</button>'+
+    (p?'<button class="btn block" style="background:var(--red-l);color:var(--red);margin-top:10px" onclick="delPlant(\''+p.id+'\')">Delete this orchid</button>':'')
+  );
+  setTimeout(()=>{ const n=document.querySelector("#pName"); if(n) n.focus(); },60);
+}
+
+function savePlant(id){
+  const name=(document.querySelector("#pName").value||"").trim();
+  if(!name){ toast("Please enter a name"); return; }
+  const genus=document.querySelector("#pGenus").value;
+  const acquired=document.querySelector("#pAcq").value||"";
+  const weRaw=parseInt(document.querySelector("#pWater").value,10);
+  const waterEvery=(!isNaN(weRaw)&&weRaw>0)?weRaw:null;
+  if(id){
+    const p=byId(id);
+    Object.assign(p,{name,genus,acquired,waterEvery});
+  }else{
+    data.plants.push({id:uid(),name,genus,acquired,waterEvery,entries:[],_open:false});
+  }
+  save(); render(); closeModal();
+  toast(id?"Saved":"Orchid added 🌸");
+}
+
+function delPlant(id){
+  const p=byId(id);
+  if(!confirm("Delete \""+(p?p.name:"this orchid")+"\" and all its log entries? This cannot be undone."))return;
+  data.plants=data.plants.filter(p=>p.id!==id);
+  save(); render(); closeModal();
+  toast("Orchid removed");
+}
+
+/* ============================ PRO FEATURES ============================ */
+function exportCSV(){
+  if(!pro) return openLicense();
+  const rows=[["Plant","Genus","Acquired","Water every (d)","Entry date","Type","Bloom stage","Note"]];
+  data.plants.forEach(p=>{
+    if(!p.entries.length){
+      rows.push([p.name,p.genus,p.acquired||"",p.waterEvery||"","","","",""]);
+    }
+    p.entries.forEach(e=>{
+      rows.push([p.name,p.genus,p.acquired||"",p.waterEvery||"",e.date,ETYPES[e.type].label,e.stage||"",e.note||""]);
+    });
+  });
+  const csv=rows.map(r=>r.map(c=>{
+    c=String(c==null?"":c);
+    return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;
+  }).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download="orchidlog-"+todayISO()+".csv"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast("CSV exported");
+}
+
+function openBloomTimeline(){
+  if(!pro) return openLicense();
+  const events=[];
+  data.plants.forEach(p=>p.entries.forEach(e=>{ if(e.type==="bloom") events.push({plant:p.name,date:e.date,stage:e.stage,note:e.note}); }));
+  events.sort((a,b)=> a.date<b.date?1:a.date>b.date?-1:0);
+  let body;
+  if(!events.length){
+    body='<div class="empty" style="padding:30px 10px"><div class="big">🌸</div><div>No bloom entries yet.<br>Log a <b>Bloom</b> event on any orchid to build your timeline.</div></div>';
+  }else{
+    body='<div class="timeline">'+events.map(ev=>
+      '<div class="tl-item '+ev.stage+'"><div class="tl-date">'+fmtDate(ev.date)+'</div>'+
+      '<div class="tl-txt">'+esc(ev.plant)+' — '+ev.stage+'</div>'+
+      (ev.note?'<div class="muted" style="font-size:.84rem">'+esc(ev.note)+'</div>':'')+'</div>'
+    ).join("")+'</div>';
+  }
+  showModal('<button class="mclose" onclick="closeModal()">×</button><h2>🌸 Bloom history</h2>'+
+    '<p class="sub">Every spike &amp; flowering across your collection, newest first.</p>'+body);
+}
+
+function openCalendar(){
+  if(!pro) return openLicense();
+  const items=[];
+  data.plants.forEach(p=>{
+    const n=nextWaterDays(p);
+    if(n===null) return;
+    items.push({plant:p.name,days:n,genus:p.genus});
+  });
+  items.sort((a,b)=>a.days-b.days);
+  let body;
+  if(!items.length){
+    body='<div class="empty" style="padding:30px 10px"><div class="big">📅</div><div>No watering reminders set.<br>Add a <b>water every N days</b> value on a plant (⚙︎) to see it here.</div></div>';
+  }else{
+    body=items.map(it=>{
+      let label,cls="";
+      if(it.days<0){ label=Math.abs(it.days)+"d overdue"; cls="over"; }
+      else if(it.days===0){ label="today"; cls="today"; }
+      else if(it.days===1){ label="tomorrow"; }
+      else { label="in "+it.days+" days"; }
+      return '<div class="cal-day"><div class="cal-when '+cls+'">'+label+'</div>'+
+        '<div class="cal-list">💧 '+esc(it.plant)+' <span class="muted" style="font-size:.8rem">('+esc(it.genus)+')</span></div></div>';
+    }).join("");
+  }
+  showModal('<button class="mclose" onclick="closeModal()">×</button><h2>📅 Watering calendar</h2>'+
+    '<p class="sub">Upcoming &amp; overdue watering across every orchid with a reminder set.</p>'+body);
+}
+
+/* ============================ MODAL / TOAST ============================ */
+function showModal(html){
+  document.querySelector("#modalRoot").innerHTML=
+    '<div class="bg" id="modalBg"><div class="modal" onclick="event.stopPropagation()">'+html+'</div></div>';
+  const bg=document.querySelector("#modalBg");
+  bg.onclick=closeModal;
+}
+function closeModal(){ const r=document.querySelector("#modalRoot"); if(r) r.innerHTML=""; }
+let _toastT;
+function toast(msg){
+  const t=document.querySelector("#toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(_toastT); _toastT=setTimeout(()=>t.classList.remove("show"),1900);
+}
+
+/* ============================ LICENSING (verbatim per spec) ============================ */
+const PUBLIC_JWK={"kty":"EC","x":"KdI9e1PnSlqEaoY-jpo8_vS52tuCUSXTZBdJpiE2F9g","y":"htAVt5CdxWZxHau_kiaux7VLeFbAwXJw6RsnQPVqUzU","crv":"P-256"};
+const PAY = { wallet:"0xe339997037C7e1C81829fA3e110d3e82B4bDd48E", chain:"Base", token:"USDC", price:"9", contact:"https://github.com/AlexeySamosadov/orchidlog/issues/new" };
+let pro=false;
+
+function fromB(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+async function verifyLicense(str){try{const[p,sg]=str.trim().split(".");if(!p||!sg)return null;const k=await crypto.subtle.importKey("jwk",PUBLIC_JWK,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,fromB(sg),fromB(p)))return null;const pl=JSON.parse(new TextDecoder().decode(fromB(p)));if(pl.exp&&Math.floor(Date.now()/1000)>pl.exp)return{expired:true};return pl;}catch(e){return null;}}
+async function applyLicense(str,silent){const pl=await verifyLicense(str);if(pl&&!pl.expired&&pl.plan==="pro"){pro=true;localStorage.setItem("orchidlog_license",str);if(typeof render==="function")render();if(!silent){const o=document.querySelector("#licOk");if(o)o.textContent="Unlocked — thank you";setTimeout(()=>{const b=document.querySelector("#licBg");if(b)b.remove();},800);}return true;}if(!silent){const e=document.querySelector("#licErr");if(e)e.textContent=pl&&pl.expired?"License expired.":"Invalid key.";}return false;}
+
+function openLicense(){
+  const html=
+    '<button class="mclose" onclick="closeModal()">×</button>'+
+    '<h2>OrchidLog Pro — '+PAY.price+' '+PAY.token+'</h2>'+
+    '<p class="sub">One-time payment · lifetime · works fully offline.</p>'+
+    '<ul class="feat">'+
+      '<li>Export your whole care log to CSV (spreadsheet / backup)</li>'+
+      '<li>Bloom-history timeline across every orchid</li>'+
+      '<li>Multi-plant watering care calendar</li>'+
+      '<li>Supports an independent maker — no subscriptions, ever</li>'+
+    '</ul>'+
+    '<label>Pay '+PAY.price+' '+PAY.token+' ('+PAY.token+') on '+PAY.chain+' to:</label>'+
+    '<div class="wallet"><code id="payWallet">'+PAY.wallet+'</code>'+
+      '<button class="btn sm" onclick="copyWallet()">Copy</button></div>'+
+    '<div class="pay-meta">Network: <b>'+PAY.chain+'</b> · Token: <b>'+PAY.token+'</b> · Amount: <b>'+PAY.price+'</b></div>'+
+    '<div class="field"><label>Your payment transaction hash</label><input id="txh" placeholder="0x… (64 hex)"></div>'+
+    '<div class="field"><label>Email for your key</label><input id="email" type="email" placeholder="you@example.com"></div>'+
+    '<button class="btn block" onclick="requestKey()">Get my key →</button>'+
+    '<div class="muted" style="font-size:.8rem;margin-top:8px">This opens a pre-filled GitHub issue. A bot verifies your on-chain payment and replies with your license key automatically.</div>'+
+    '<div class="err" id="licErr"></div><div class="ok" id="licOk"></div>'+
+    '<details><summary>Have a key?</summary>'+
+      '<div class="field" style="margin-top:10px"><label>Paste your license key</label><textarea id="licKey" rows="3" placeholder="paste key here"></textarea></div>'+
+      '<button class="btn block green" onclick="activateKey()">Activate</button>'+
+    '</details>';
+  showModal(html);
+  // tag modal bg id for applyLicense auto-close
+  const bg=document.querySelector("#modalBg"); if(bg) bg.id="licBg";
+}
+function copyWallet(){
+  const t=PAY.wallet;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject())
+    .then(()=>toast("Wallet copied"))
+    .catch(()=>{ const i=document.querySelector("#payWallet"); const r=document.createRange(); r.selectNode(i); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Selected — copy it"); });
+}
+function requestKey(){
+  const tx=(document.querySelector("#txh").value||"").trim();
+  const em=(document.querySelector("#email").value||"").trim();
+  if(!tx){ document.querySelector("#licErr").textContent="Paste your payment tx hash first."; return; }
+  window.open(PAY.contact+"?title=OrchidLog%20Pro%20license%20request&body="+encodeURIComponent("Payment tx hash: "+tx+"\nEmail: "+em),"_blank");
+}
+function activateKey(){
+  const k=(document.querySelector("#licKey").value||"").trim();
+  if(!k){ document.querySelector("#licErr").textContent="Paste a key first."; return; }
+  document.querySelector("#licErr").textContent="";
+  applyLicense(k,false);
+}
+
+/* ============================ BOOT ============================ */
+(function boot(){
+  const saved=localStorage.getItem("orchidlog_license");
+  if(saved) applyLicense(saved,true);
+  render();
+})();
+</script>
+</body>
+</html>
